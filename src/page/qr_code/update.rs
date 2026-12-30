@@ -1,10 +1,10 @@
 use super::screenshot::take_screenshot;
 use super::{
     Code128CodeSet, CreateState, DataMatrixShape, DecodedSymbol, EncodableFormat, FormatOptions,
-    Message, OptionChange, PageState, QrCode, ScannedResult, ScannedSymbol, ScanState,
+    Message, OptionChange, PageState, QrCode, ScanState, ScannedResult, ScannedSymbol,
 };
-use base64::prelude::BASE64_STANDARD;
 use base64::Engine;
+use base64::prelude::BASE64_STANDARD;
 
 impl QrCode {
     pub fn update(&mut self, message: Message) -> iced::Task<Message> {
@@ -25,9 +25,9 @@ impl QrCode {
                 match result {
                     Ok(bytes) => {
                         *scan = ScanState::Scanning;
-                        iced::Task::future(async move {
-                            Message::ImageScanned(process_image(bytes))
-                        })
+                        iced::Task::future(
+                            async move { Message::ImageScanned(process_image(bytes)) },
+                        )
                     }
                     Err(e) => {
                         *scan = ScanState::Error(e);
@@ -41,8 +41,7 @@ impl QrCode {
                 };
                 match result {
                     Ok(scanned) => {
-                        let handle =
-                            iced::widget::image::Handle::from_bytes(scanned.image_bytes);
+                        let handle = iced::widget::image::Handle::from_bytes(scanned.image_bytes);
                         let symbol = scanned.symbol.map(|s| {
                             let link = if s.data.starts_with("http://")
                                 || s.data.starts_with("https://")
@@ -73,9 +72,9 @@ impl QrCode {
                 match std::fs::read(&path) {
                     Ok(bytes) => {
                         *scan = ScanState::Scanning;
-                        iced::Task::future(async move {
-                            Message::ImageScanned(process_image(bytes))
-                        })
+                        iced::Task::future(
+                            async move { Message::ImageScanned(process_image(bytes)) },
+                        )
                     }
                     Err(e) => {
                         *scan = ScanState::Error(format!("Failed to read file: {e}"));
@@ -403,15 +402,9 @@ fn export_png(
 ) -> Result<Vec<u8>, String> {
     let hints = build_hints(format, options);
     let writer = rxing::MultiFormatWriter;
-    let matrix = rxing::Writer::encode_with_hints(
-        &writer,
-        input,
-        &format.to_rxing(),
-        width,
-        height,
-        &hints,
-    )
-    .map_err(|e| format!("{e}"))?;
+    let matrix =
+        rxing::Writer::encode_with_hints(&writer, input, &format.to_rxing(), width, height, &hints)
+            .map_err(|e| format!("{e}"))?;
 
     let dyn_image: image::DynamicImage = (&matrix).into();
     let mut buf = std::io::Cursor::new(Vec::new());
@@ -430,17 +423,16 @@ fn export_svg(
 ) -> Result<String, String> {
     let hints = build_hints(format, options);
     let writer = rxing::MultiFormatWriter;
-    let matrix =
-        rxing::Writer::encode_with_hints(&writer, input, &format.to_rxing(), 0, 0, &hints)
-            .map_err(|e| format!("{e}"))?;
+    let matrix = rxing::Writer::encode_with_hints(&writer, input, &format.to_rxing(), 0, 0, &hints)
+        .map_err(|e| format!("{e}"))?;
 
     let bar_height: u32 = if format.is_2d() { 1 } else { 10 };
     Ok(bit_matrix_to_svg_string(&matrix, bar_height))
 }
 
 fn process_image(bytes: Vec<u8>) -> Result<ScannedResult, String> {
-    let img = image::load_from_memory(&bytes)
-        .map_err(|e| format!("Failed to decode image: {e}"))?;
+    let img =
+        image::load_from_memory(&bytes).map_err(|e| format!("Failed to decode image: {e}"))?;
 
     let all_formats: std::collections::HashSet<rxing::BarcodeFormat> = [
         rxing::BarcodeFormat::AZTEC,
@@ -477,27 +469,24 @@ fn process_image(bytes: Vec<u8>) -> Result<ScannedResult, String> {
     };
 
     // Try single-barcode reader first (better for 1D), then multi (better for 2D)
-    let mut results = match rxing::helpers::detect_in_image_with_hints(
-        img.clone(),
-        None,
-        &mut make_hints(),
-    ) {
-        Ok(r) => vec![r],
-        Err(_) => {
-            match rxing::helpers::detect_multiple_in_image_with_hints(
-                img.clone(),
-                &mut make_hints(),
-            ) {
-                Ok(r) if !r.is_empty() => r,
-                _ => {
-                    return Ok(ScannedResult {
-                        image_bytes: bytes,
-                        symbol: None,
-                    });
+    let mut results =
+        match rxing::helpers::detect_in_image_with_hints(img.clone(), None, &mut make_hints()) {
+            Ok(r) => vec![r],
+            Err(_) => {
+                match rxing::helpers::detect_multiple_in_image_with_hints(
+                    img.clone(),
+                    &mut make_hints(),
+                ) {
+                    Ok(r) if !r.is_empty() => r,
+                    _ => {
+                        return Ok(ScannedResult {
+                            image_bytes: bytes,
+                            symbol: None,
+                        });
+                    }
                 }
             }
-        }
-    };
+        };
 
     // Pick the largest barcode; break ties top-to-bottom, left-to-right
     results.sort_by(|a, b| {

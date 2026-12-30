@@ -118,7 +118,7 @@ fn update(app: &mut App, message: Message) -> Task<Message> {
         #[allow(unreachable_patterns)]
         Message::Jwt(msg) => {
             if let CurrentPage::Jwt(p) = &mut app.current_page {
-                p.update(msg);
+                return p.update(msg).map(Message::Jwt);
             }
             Task::none()
         }

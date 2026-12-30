@@ -1,6 +1,6 @@
 use crate::page::{PageMeta, PageMode};
 use iced::widget::text_editor;
-use iced::{highlighter, Element, Fill};
+use iced::{Element, Fill, highlighter};
 
 pub enum Mode {}
 

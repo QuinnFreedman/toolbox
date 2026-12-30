@@ -28,6 +28,7 @@ image = { version = "=0.25.8", default-features = false, features = ["png", "jpe
 open = "5.3.4"
 lipsum = "0.9"
 rxing = "0.8.5"
+jsonwebtoken = { version = "12.0.0", features = ["rust_crypto"] }
 
 [target.'cfg(target_os = "linux")'.dependencies]
 ashpd = { version = "0.13.10", features = ["screenshot"] }

@@ -135,7 +135,14 @@ fn try_slurp_grim() -> Option<Result<Vec<u8>, String>> {
 
     let slurp = Command::new("slurp")
         .args([
-            "-b", "#ffffff60", "-s", "#00000000", "-c", "#ffffffcc", "-w", "2",
+            "-b",
+            "#ffffff60",
+            "-s",
+            "#00000000",
+            "-c",
+            "#ffffffcc",
+            "-w",
+            "2",
         ])
         .output()
         .ok()?;
