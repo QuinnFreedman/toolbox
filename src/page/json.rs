@@ -1,6 +1,6 @@
 use crate::page::{PageMeta, PageMode};
 use iced::widget::text_editor;
-use iced::{highlighter, Element, Fill, Font};
+use iced::{highlighter, Element, Fill};
 
 pub enum Mode {}
 
@@ -50,7 +50,7 @@ impl Json {
     pub fn view(&self) -> Element<Message> {
         text_editor(&self.content)
             .placeholder("Paste or type JSON here...")
-            .font(Font::MONOSPACE)
+            .font(crate::theme::monospace())
             .highlight("json", highlighter::Theme::Base16Mocha)
             .on_action(Message::Edit)
             .height(Fill)

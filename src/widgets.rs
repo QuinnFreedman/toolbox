@@ -1,6 +1,6 @@
 use iced::border::Radius;
 use iced::widget::{button, column, row, svg, text, text_input};
-use iced::{Element, Font, Theme};
+use iced::{Element, Theme};
 
 /// A read-only monospace text field with a copy button attached to its right side.
 /// The two elements share a border and appear as a single connected component.
@@ -11,7 +11,7 @@ pub fn copiable_field<'a, Message: Clone + 'a>(
 ) -> Element<'a, Message> {
     let input = row![
         text_input("", value)
-            .font(Font::MONOSPACE)
+            .font(crate::theme::monospace())
             .size(14)
             .padding(4)
             .style(|theme: &Theme, status| {

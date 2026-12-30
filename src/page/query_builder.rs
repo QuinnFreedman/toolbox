@@ -1,6 +1,6 @@
 use crate::page::{PageMeta, PageMode};
 use iced::widget::{column, container, row, scrollable, text, text_editor, text_input};
-use iced::{Element, Fill, Font, Length, highlighter};
+use iced::{Element, Fill, Length, highlighter};
 
 pub enum Mode {}
 
@@ -104,7 +104,7 @@ impl QueryBuilder {
             .on_input(Message::QueryStringChanged)
             .padding(8)
             .size(16)
-            .font(Font::MONOSPACE);
+            .font(crate::theme::monospace());
 
         let header = row![
             container(text("Key").size(14)).width(Fill).padding(4),
@@ -120,13 +120,13 @@ impl QueryBuilder {
                 row![
                     text_input("key", key)
                         .on_input(move |s| Message::KeyChanged(i, s))
-                        .font(Font::MONOSPACE)
+                        .font(crate::theme::monospace())
                         .size(14)
                         .padding(4)
                         .width(Fill),
                     text_input("value", value)
                         .on_input(move |s| Message::ValueChanged(i, s))
-                        .font(Font::MONOSPACE)
+                        .font(crate::theme::monospace())
                         .size(14)
                         .padding(4)
                         .width(Fill),
@@ -141,7 +141,7 @@ impl QueryBuilder {
 
         let json_editor = text_editor(&self.json_content)
             .placeholder("JSON object...")
-            .font(Font::MONOSPACE)
+            .font(crate::theme::monospace())
             .highlight("json", highlighter::Theme::Base16Mocha)
             .on_action(Message::JsonEdit)
             .height(Length::FillPortion(1));

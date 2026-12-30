@@ -2,7 +2,7 @@ use crate::page::{PageMeta, PageMode};
 use base64::prelude::*;
 use iced::widget::text::Wrapping;
 use iced::widget::{column, pick_list, text_editor};
-use iced::{Element, Fill, Font, Theme};
+use iced::{Element, Fill, Theme};
 use std::fmt;
 
 #[derive(Debug, Clone)]
@@ -466,7 +466,7 @@ impl Encodings {
             ),
             text_editor(&self.input)
                 .placeholder(format!("Paste {} text to convert", self.input_encoding))
-                .font(Font::MONOSPACE)
+                .font(crate::theme::monospace())
                 .wrapping(Wrapping::WordOrGlyph)
                 .on_action(Message::InputEdit)
                 .height(Fill),
@@ -478,7 +478,7 @@ impl Encodings {
             {
                 let has_error = self.has_error;
                 let mut editor = text_editor(&self.output)
-                    .font(Font::MONOSPACE)
+                    .font(crate::theme::monospace())
                     .wrapping(Wrapping::WordOrGlyph)
                     .on_action(Message::OutputAction)
                     .height(Fill);

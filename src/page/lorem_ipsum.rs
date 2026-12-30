@@ -1,6 +1,6 @@
 use crate::page::{PageMeta, PageMode};
 use iced::widget::{column, pick_list, text_editor, text_input};
-use iced::{Element, Fill, Font};
+use iced::{Element, Fill};
 use iced_aw::Wrap;
 
 pub enum Mode {}
@@ -110,7 +110,7 @@ impl LoremIpsum {
             .push(unit_picker);
 
         let output = text_editor(&self.output)
-            .font(Font::MONOSPACE)
+            .font(crate::theme::monospace())
             .on_action(|_action| Message::OutputAction(()))
             .height(Fill);
 

@@ -17,11 +17,12 @@ fn main() -> iced::Result {
     let icon = iced::window::icon::from_file_data(include_bytes!("../icon.png"), None)
         .expect("invalid icon");
 
-    let theme = theme::load();
+    let loaded = theme::load();
 
     iced::application(App::boot, update, view)
         .title("devtools-rs")
-        .theme(theme)
+        .theme(loaded.colorscheme)
+        .default_font(loaded.font)
         .subscription(subscription)
         .font(iced_aw::ICED_AW_FONT_BYTES)
         .window(iced::window::Settings {

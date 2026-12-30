@@ -3,7 +3,7 @@ use base64::prelude::*;
 use iced::widget::table;
 use iced::widget::text::Wrapping;
 use iced::widget::{Responsive, button, column, container, row, scrollable, text, text_editor};
-use iced::{Element, Fill, Font, Length, Theme, highlighter};
+use iced::{Element, Fill, Length, Theme, highlighter};
 
 #[derive(Debug, Clone, PartialEq)]
 pub enum Mode {
@@ -241,7 +241,7 @@ impl Jwt {
                 text_editor(input)
                     .placeholder("Paste a JWT here...")
                     .on_action(Message::ParseInputEdit)
-                    .font(Font::MONOSPACE)
+                    .font(crate::theme::monospace())
                     .wrapping(Wrapping::Glyph)
                     .height(Fill),
             ]
@@ -258,7 +258,7 @@ impl Jwt {
                                 text_editor(&parts.header_json)
                                     .highlight("json", highlighter::Theme::Base16Mocha)
                                     .on_action(Message::OutputEditorAction)
-                                    .font(Font::MONOSPACE),
+                                    .font(crate::theme::monospace()),
                             ]
                             .spacing(4);
 
@@ -267,7 +267,7 @@ impl Jwt {
                                 text_editor(&parts.payload_json)
                                     .highlight("json", highlighter::Theme::Base16Mocha)
                                     .on_action(Message::OutputEditorAction)
-                                    .font(Font::MONOSPACE),
+                                    .font(crate::theme::monospace()),
                             ]
                             .spacing(4);
 
@@ -294,7 +294,7 @@ impl Jwt {
                         text("Signature").size(14),
                         container(
                             text(parts.signature.as_str())
-                                .font(Font::MONOSPACE)
+                                .font(crate::theme::monospace())
                                 .size(12),
                         )
                         .padding(8),
@@ -363,15 +363,15 @@ fn view_kv_table<'a>(entries: &'a [(String, String)]) -> Element<'a, Message> {
     let rows: Vec<(String, String)> = entries.to_vec();
     table::table(
         [
-            table::column(text("Key").font(Font::MONOSPACE).size(13), {
+            table::column(text("Key").font(crate::theme::monospace()).size(13), {
                 |(k, _): (String, String)| -> Element<'a, Message> {
-                    text(k).font(Font::MONOSPACE).size(13).into()
+                    text(k).font(crate::theme::monospace()).size(13).into()
                 }
             })
             .width(Length::FillPortion(1)),
-            table::column(text("Value").font(Font::MONOSPACE).size(13), {
+            table::column(text("Value").font(crate::theme::monospace()).size(13), {
                 |(_, v): (String, String)| -> Element<'a, Message> {
-                    text(v).font(Font::MONOSPACE).size(13).into()
+                    text(v).font(crate::theme::monospace()).size(13).into()
                 }
             })
             .width(Length::FillPortion(2)),

@@ -1,0 +1,13 @@
+# Copy to ~/.config/toolbox/theme.yml
+# Colors are 6-digit hex. Fonts are installed system font family names (both optional).
+
+# Solarized Light
+background: "#fdf6e3" # base3
+text: "#657b83" # base00
+primary: "#2aa198" # cyan
+success: "#859900" # green
+warning: "#b58900" # yellow
+danger: "#dc322f" # red
+
+font: "DejaVu Serif"
+monospace_font: "DejaVu Sans Mono"

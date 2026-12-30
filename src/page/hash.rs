@@ -7,7 +7,7 @@ use iced::widget::text::Wrapping;
 use iced::widget::{
     Responsive, button, center, column, container, row, scrollable, text, text_editor,
 };
-use iced::{Border, Element, Fill, Font, Length, Task, Theme};
+use iced::{Border, Element, Fill, Length, Task, Theme};
 use std::path::PathBuf;
 
 #[derive(Debug, Clone, PartialEq)]
@@ -371,14 +371,14 @@ impl Hash {
         match &self.input {
             Input::Text(content) => text_editor(content)
                 .placeholder("Paste text to hash...")
-                .font(Font::MONOSPACE)
+                .font(crate::theme::monospace())
                 .wrapping(Wrapping::WordOrGlyph)
                 .on_action(Message::InputEdit)
                 .height(Fill)
                 .into(),
             Input::Buffer(content) => text_editor(content)
                 .placeholder("Paste base64-encoded data...")
-                .font(Font::MONOSPACE)
+                .font(crate::theme::monospace())
                 .wrapping(Wrapping::WordOrGlyph)
                 .on_action(Message::InputEdit)
                 .height(Fill)

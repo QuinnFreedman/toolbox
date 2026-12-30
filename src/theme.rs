@@ -1,7 +1,10 @@
 use iced::theme::Palette;
-use iced::{Color, Theme};
+use iced::{Color, Font, Theme};
 use serde::Deserialize;
 use std::path::PathBuf;
+use std::sync::OnceLock;
+
+static MONOSPACE_FONT: OnceLock<Font> = OnceLock::new();
 
 #[derive(Debug, Deserialize)]
 struct ThemeFile {
@@ -11,6 +14,10 @@ struct ThemeFile {
     success: HexColor,
     warning: HexColor,
     danger: HexColor,
+    #[serde(default)]
+    font: Option<String>,
+    #[serde(default)]
+    monospace_font: Option<String>,
 }
 
 #[derive(Debug)]
@@ -19,7 +26,9 @@ struct HexColor(Color);
 impl<'de> Deserialize<'de> for HexColor {
     fn deserialize<D: serde::Deserializer<'de>>(deserializer: D) -> Result<Self, D::Error> {
         let s = String::deserialize(deserializer)?;
-        parse_hex(&s).map(HexColor).map_err(serde::de::Error::custom)
+        parse_hex(&s)
+            .map(HexColor)
+            .map_err(serde::de::Error::custom)
     }
 }
 
@@ -37,30 +46,57 @@ fn parse_hex(s: &str) -> Result<Color, String> {
 fn config_path() -> PathBuf {
     dirs::home_dir()
         .expect("no home directory")
-        .join(".config/theme.yml")
+        .join(".config/toolbox/theme.yml")
 }
 
-pub fn load() -> Theme {
+pub struct AppTheme {
+    pub colorscheme: Theme,
+    pub font: Font,
+}
+
+pub fn monospace() -> Font {
+    MONOSPACE_FONT.get().copied().unwrap_or(Font::MONOSPACE)
+}
+
+fn font_from_name(name: Option<String>, fallback: Font) -> Font {
+    match name {
+        // iced only accepts 'static family names; the theme is loaded once at startup so the leak is bounded
+        Some(name) => Font::with_name(Box::leak(name.into_boxed_str())),
+        None => fallback,
+    }
+}
+
+pub fn load() -> AppTheme {
+    let fallback = AppTheme {
+        colorscheme: Theme::CatppuccinMocha,
+        font: Font::DEFAULT,
+    };
     let path = config_path();
     let contents = match std::fs::read_to_string(&path) {
         Ok(c) => c,
-        Err(_) => return Theme::CatppuccinMocha,
+        Err(_) => return fallback,
     };
     match serde_yaml::from_str::<ThemeFile>(&contents) {
-        Ok(t) => Theme::custom(
-            "User".to_string(),
-            Palette {
-                background: t.background.0,
-                text: t.text.0,
-                primary: t.primary.0,
-                success: t.success.0,
-                warning: t.warning.0,
-                danger: t.danger.0,
-            },
-        ),
+        Ok(t) => {
+            let _ = MONOSPACE_FONT.set(font_from_name(t.monospace_font, Font::MONOSPACE));
+            AppTheme {
+                colorscheme: Theme::custom(
+                    "User".to_string(),
+                    Palette {
+                        background: t.background.0,
+                        text: t.text.0,
+                        primary: t.primary.0,
+                        success: t.success.0,
+                        warning: t.warning.0,
+                        danger: t.danger.0,
+                    },
+                ),
+                font: font_from_name(t.font, Font::DEFAULT),
+            }
+        }
         Err(e) => {
             eprintln!("warning: failed to parse {}: {e}", path.display());
-            Theme::CatppuccinMocha
+            fallback
         }
     }
 }
