@@ -3,6 +3,7 @@ pub mod encodings;
 pub mod hash;
 pub mod json;
 pub mod jwt;
+pub mod keycode;
 pub mod lorem_ipsum;
 pub mod qr_code;
 pub mod query_builder;
@@ -18,6 +19,7 @@ pub enum PageId {
     Hash,
     Json,
     Jwt,
+    Keycode,
     LoremIpsum,
     QueryBuilder,
     QrCode,
@@ -43,6 +45,7 @@ pub enum NavigationTarget {
     Hash(hash::Mode),
     // Json,
     Jwt(jwt::Mode),
+    Keycode,
     LoremIpsum,
     QrCode(qr_code::Mode),
     QueryBuilder,
@@ -58,6 +61,7 @@ impl NavigationTarget {
             Self::Hash(_) => PageId::Hash,
             // Self::Json => PageId::Json,
             Self::Jwt(_) => PageId::Jwt,
+            Self::Keycode => PageId::Keycode,
             Self::LoremIpsum => PageId::LoremIpsum,
             Self::QueryBuilder => PageId::QueryBuilder,
             Self::QrCode(_) => PageId::QrCode,
@@ -107,6 +111,7 @@ pub fn registry() -> Registry {
     let hsh = hash::meta();
     let json = json::meta();
     let jwt = jwt::meta();
+    let kc = keycode::meta();
     let li = lorem_ipsum::meta();
     let qb = query_builder::meta();
     let time = time::meta();
@@ -137,6 +142,11 @@ pub fn registry() -> Registry {
             id: PageId::Jwt,
             title: jwt.title,
             default_target: NavigationTarget::Jwt(jwt.modes[0].clone()),
+        },
+        SidebarEntry {
+            id: PageId::Keycode,
+            title: kc.title,
+            default_target: NavigationTarget::Keycode,
         },
         SidebarEntry {
             id: PageId::LoremIpsum,
@@ -176,6 +186,11 @@ pub fn registry() -> Registry {
     // });
     palette.extend(jwt.palette_entries(|m| NavigationTarget::Jwt(m.clone())));
     palette.push(PaletteEntry {
+        title: Cow::Borrowed(kc.title),
+        keywords: kc.keywords,
+        target: NavigationTarget::Keycode,
+    });
+    palette.push(PaletteEntry {
         title: Cow::Borrowed(li.title),
         keywords: li.keywords,
         target: NavigationTarget::LoremIpsum,
@@ -205,6 +220,7 @@ pub enum CurrentPage {
     Hash(hash::Hash),
     // Json(json::Json),
     Jwt(jwt::Jwt),
+    Keycode(keycode::Keycode),
     LoremIpsum(lorem_ipsum::LoremIpsum),
     QueryBuilder(query_builder::QueryBuilder),
     QrCode(qr_code::QrCode),
@@ -222,6 +238,7 @@ impl CurrentPage {
             NavigationTarget::Hash(mode) => CurrentPage::Hash(hash::Hash::new(mode)),
             // NavigationTarget::Json => CurrentPage::Json(json::Json::default()),
             NavigationTarget::Jwt(mode) => CurrentPage::Jwt(jwt::Jwt::new(mode)),
+            NavigationTarget::Keycode => CurrentPage::Keycode(keycode::Keycode::default()),
             NavigationTarget::LoremIpsum => {
                 CurrentPage::LoremIpsum(lorem_ipsum::LoremIpsum::default())
             }

@@ -1,11 +1,11 @@
 use crate::page::{PageMeta, PageMode};
-use crate::widgets::copiable_field;
+use crate::widgets::{copiable_field, tab_bar};
 use base64::prelude::*;
 use enum_map::{Enum, EnumMap, enum_map};
 use iced::task::Handle;
 use iced::widget::text::Wrapping;
 use iced::widget::{
-    Responsive, button, center, column, container, row, scrollable, text, text_editor,
+    Responsive, center, column, container, row, scrollable, text, text_editor,
 };
 use iced::{Border, Element, Fill, Length, Task, Theme};
 use std::path::PathBuf;
@@ -337,34 +337,17 @@ impl Hash {
                 }
             })
         ]
-        .padding(8)
-        .spacing(8)
+        .padding(12)
+        .spacing(12)
         .into()
-    }
-
-    fn view_tab(&self, mode: Mode) -> Element<Message> {
-        let is_active = self.mode == mode;
-        button(text(mode.title()))
-            .padding([4, 12])
-            .on_press_maybe((!is_active).then(|| Message::SwitchMode(mode)))
-            .style(move |theme, status| {
-                if is_active {
-                    button::primary(theme, button::Status::Active)
-                } else {
-                    button::secondary(theme, status)
-                }
-            })
-            .into()
     }
 
     fn view_tabs(&self) -> Element<Message> {
-        row![
-            self.view_tab(Mode::Text),
-            self.view_tab(Mode::Buffer),
-            self.view_tab(Mode::File),
-        ]
-        .spacing(4)
-        .into()
+        tab_bar(
+            [Mode::Text, Mode::Buffer, Mode::File].map(|mode| (mode.clone(), mode.title())),
+            &self.mode,
+            Message::SwitchMode,
+        )
     }
 
     fn view_input(&self) -> Element<Message> {

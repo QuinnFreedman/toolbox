@@ -2,8 +2,9 @@ mod create;
 mod parse;
 
 use crate::page::{PageMeta, PageMode};
+use crate::widgets::tab_bar;
 use iced::widget::text::Wrapping;
-use iced::widget::{button, column, row, text, text_editor};
+use iced::widget::{column, text_editor};
 use iced::{Element, Fill, Length, Task};
 
 #[derive(Debug, Clone, PartialEq)]
@@ -114,19 +115,11 @@ impl Jwt {
     }
 
     fn view_tabs(&self) -> Element<Message> {
-        let tab = |mode: Mode| {
-            let is_active = self.mode == mode;
-            button(text(mode.title()))
-                .on_press_maybe((!is_active).then(|| Message::SwitchMode(mode)))
-                .style(move |theme, status| {
-                    if is_active {
-                        button::primary(theme, button::Status::Active)
-                    } else {
-                        button::secondary(theme, status)
-                    }
-                })
-        };
-        row![tab(Mode::Parse), tab(Mode::Create)].spacing(4).into()
+        tab_bar(
+            [Mode::Parse, Mode::Create].map(|mode| (mode.clone(), mode.title())),
+            &self.mode,
+            Message::SwitchMode,
+        )
     }
 }
 

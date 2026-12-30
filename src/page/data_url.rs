@@ -1,5 +1,5 @@
 use crate::page::{PageMeta, PageMode};
-use crate::widgets::copiable_field;
+use crate::widgets::{copiable_field, tab_bar};
 use base64::prelude::*;
 use iced::Length::Fixed;
 use iced::widget::text::Wrapping;
@@ -212,21 +212,11 @@ impl DataUrl {
     }
 
     fn view_tabs(&self) -> Element<Message> {
-        let tab = |mode: Mode| {
-            let is_active = self.mode == mode;
-            button(text(mode.title()))
-                .on_press_maybe((!is_active).then(|| Message::SwitchMode(mode)))
-                .style(move |theme, status| {
-                    if is_active {
-                        button::primary(theme, button::Status::Active)
-                    } else {
-                        button::secondary(theme, status)
-                    }
-                })
-        };
-        row![tab(Mode::FileToUrl), tab(Mode::FileFromUrl)]
-            .spacing(4)
-            .into()
+        tab_bar(
+            [Mode::FileToUrl, Mode::FileFromUrl].map(|mode| (mode.clone(), mode.title())),
+            &self.mode,
+            Message::SwitchMode,
+        )
     }
 
     pub fn view(&self) -> Element<Message> {
@@ -360,8 +350,8 @@ impl DataUrl {
         };
 
         column![tabs, content]
-            .spacing(16)
-            .padding(8)
+            .spacing(12)
+            .padding(12)
             .height(Fill)
             .into()
     }

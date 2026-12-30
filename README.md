@@ -83,7 +83,7 @@ Tools include:
 - [ ] Optimize/compress images
   - [ ] SVGs
 - [ ] PGP sign/verify/encrypt/decrypt
-- [ ] Keycode viewer
+- [x] Keycode viewer
 - [ ] CRON
   - [ ] Parse
   - [ ] Generate

@@ -64,6 +64,7 @@ enum Message {
     Hash(page::hash::Message),
     // Json(page::json::Message),
     Jwt(page::jwt::Message),
+    Keycode(page::keycode::Message),
     LoremIpsum(page::lorem_ipsum::Message),
     QueryBuilder(page::query_builder::Message),
     QrCode(page::qr_code::Message),
@@ -119,6 +120,12 @@ fn update(app: &mut App, message: Message) -> Task<Message> {
         Message::Jwt(msg) => {
             if let CurrentPage::Jwt(p) = &mut app.current_page {
                 return p.update(msg).map(Message::Jwt);
+            }
+            Task::none()
+        }
+        Message::Keycode(msg) => {
+            if let CurrentPage::Keycode(p) = &mut app.current_page {
+                return p.update(msg).map(Message::Keycode);
             }
             Task::none()
         }
@@ -268,7 +275,7 @@ fn update(app: &mut App, message: Message) -> Task<Message> {
             }
 
             if app.palette.is_open {
-                if let keyboard::Event::KeyPressed { key, .. } = kb_event {
+                if let keyboard::Event::KeyPressed { ref key, .. } = kb_event {
                     match key {
                         keyboard::Key::Named(keyboard::key::Named::Escape) => {
                             app.palette.close();
@@ -283,6 +290,14 @@ fn update(app: &mut App, message: Message) -> Task<Message> {
                             return Task::none();
                         }
                         _ => {}
+                    }
+                }
+            }
+
+            if let CurrentPage::Keycode(_) = app.current_page {
+                if !app.palette.is_open {
+                    if let Some(msg) = page::keycode::message_from_event(&kb_event) {
+                        return update(app, Message::Keycode(msg));
                     }
                 }
             }
@@ -373,6 +388,7 @@ fn view_page(app: &App) -> Element<Message> {
         CurrentPage::Hash(p) => p.view().map(Message::Hash),
         // CurrentPage::Json(p) => p.view().map(Message::Json),
         CurrentPage::Jwt(p) => p.view().map(Message::Jwt),
+        CurrentPage::Keycode(p) => p.view().map(Message::Keycode),
         CurrentPage::LoremIpsum(p) => p.view().map(Message::LoremIpsum),
         CurrentPage::QueryBuilder(p) => p.view().map(Message::QueryBuilder),
         CurrentPage::QrCode(p) => p.view().map(Message::QrCode),
