@@ -1,7 +1,7 @@
 mod command_palette;
 mod page;
 mod theme;
-pub mod widgets;
+mod widgets;
 
 use command_palette::CommandPalette;
 use page::{CurrentPage, NavigationTarget, PageId, PaletteEntry, SidebarEntry};

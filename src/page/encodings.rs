@@ -24,10 +24,10 @@ impl PageMode for Mode {
     }
     fn keywords(&self) -> &'static [&'static str] {
         match self {
-            Mode::Base64Encode => &["encode", "base64", "b64"],
-            Mode::Base64Decode => &["decode", "base64", "b64"],
-            Mode::HexEncode => &["encode", "hex", "hexadecimal"],
-            Mode::HexDecode => &["decode", "hex", "hexadecimal"],
+            Mode::Base64Encode => &["b64"],
+            Mode::Base64Decode => &["b64"],
+            Mode::HexEncode => &["hexadecimal"],
+            Mode::HexDecode => &["hexadecimal"],
         }
     }
 }
@@ -35,7 +35,7 @@ impl PageMode for Mode {
 pub fn meta() -> PageMeta<Mode> {
     PageMeta {
         title: "Encodings",
-        keywords: &["encode", "decode", "base64", "b64", "hex", "hexadecimal"],
+        keywords: &[],
         modes: &[
             Mode::Base64Encode,
             Mode::Base64Decode,
@@ -407,6 +407,14 @@ fn char_to_windows1252(c: char) -> Option<u8> {
         .map(|i| (i + 0x80) as u8)
 }
 
+#[derive(Debug, Clone)]
+pub enum Message {
+    InputEdit(text_editor::Action),
+    OutputAction(text_editor::Action),
+    InputEncodingChanged(Encoding),
+    OutputEncodingChanged(Encoding),
+}
+
 impl Encodings {
     pub fn new(mode: &Mode) -> Self {
         let (input, output) = match mode {
@@ -423,17 +431,7 @@ impl Encodings {
             has_error: false,
         }
     }
-}
 
-#[derive(Debug, Clone)]
-pub enum Message {
-    InputEdit(text_editor::Action),
-    OutputAction(text_editor::Action),
-    InputEncodingChanged(Encoding),
-    OutputEncodingChanged(Encoding),
-}
-
-impl Encodings {
     pub fn update(&mut self, message: Message) {
         match message {
             Message::InputEdit(action) => {
