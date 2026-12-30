@@ -68,7 +68,7 @@ impl Default for LoremIpsum {
 pub enum Message {
     CountChanged(String),
     UnitChanged(Unit),
-    OutputAction(()),
+    OutputAction(text_editor::Action),
 }
 
 impl LoremIpsum {
@@ -87,7 +87,11 @@ impl LoremIpsum {
                 self.unit = unit;
                 self.regenerate();
             }
-            Message::OutputAction(_) => {}
+            Message::OutputAction(action) => {
+                if !action.is_edit() {
+                    self.output.perform(action);
+                }
+            }
         }
     }
 
@@ -111,7 +115,7 @@ impl LoremIpsum {
 
         let output = text_editor(&self.output)
             .font(crate::theme::monospace())
-            .on_action(|_action| Message::OutputAction(()))
+            .on_action(Message::OutputAction)
             .height(Fill);
 
         column![controls, output]

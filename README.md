@@ -70,10 +70,10 @@ Tools include:
 - [x] URL query builder
   - [x] Parse URL query parameters -> JSON or a table view
   - [x] Edit JSON or table view -> convert to query parameters
-- [ ] JWT tools
+- [x] JWT tools
   - [x] Parse JWTs
-  - [ ] Validate JWT signatures
-  - [ ] Generate and sign JWTs
+  - [x] Validate JWT signatures
+  - [x] Generate and sign JWTs
 - [ ] Color picker
   - [ ] Convert between RGB, HSL, HSV, CBYK, etc.
   - [ ] Visually build a color palette
