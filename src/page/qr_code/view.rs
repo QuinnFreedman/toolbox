@@ -4,7 +4,7 @@ use super::{
     ScanState,
 };
 use crate::page::PageMode;
-use crate::widgets::copiable_field;
+use crate::widgets::{copiable_field, tab_bar};
 use iced::widget::{
     button, center, checkbox, column, container, pick_list, row, scrollable, text, text_input,
 };
@@ -17,19 +17,11 @@ impl QrCode {
             PageState::Scan { .. } => Mode::Scan,
             PageState::Create(_) => Mode::Create,
         };
-        let tab = |mode: Mode| {
-            let is_active = active == mode;
-            button(text(mode.title()))
-                .on_press_maybe((!is_active).then(|| Message::SwitchMode(mode)))
-                .style(move |theme, status| {
-                    if is_active {
-                        button::primary(theme, button::Status::Active)
-                    } else {
-                        button::secondary(theme, status)
-                    }
-                })
-        };
-        row![tab(Mode::Scan), tab(Mode::Create)].spacing(4).into()
+        tab_bar(
+            [Mode::Scan, Mode::Create].map(|mode| (mode.clone(), mode.title())),
+            &active,
+            Message::SwitchMode,
+        )
     }
 
     pub fn view(&self) -> Element<Message> {
@@ -40,8 +32,8 @@ impl QrCode {
         };
 
         column![tabs, content]
-            .spacing(8)
-            .padding(8)
+            .spacing(12)
+            .padding(12)
             .height(Fill)
             .into()
     }

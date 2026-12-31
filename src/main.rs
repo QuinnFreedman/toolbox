@@ -11,7 +11,7 @@ use std::time::Duration;
 use iced::event;
 use iced::keyboard;
 use iced::widget::{button, column, container, row, scrollable, text};
-use iced::{Element, Fill, Subscription, Task};
+use iced::{Element, Fill, Subscription, Task, Theme};
 
 fn main() -> iced::Result {
     let icon = iced::window::icon::from_file_data(include_bytes!("../icon.png"), None)
@@ -362,22 +362,26 @@ fn view_sidebar(app: &App) -> Element<Message> {
         .iter()
         .map(|entry| {
             let is_active = entry.id == app.active_page_id;
-            let style = if is_active {
-                button::primary
-            } else {
-                button::secondary
-            };
             button(text(entry.title))
                 .on_press(Message::NavigateTo(entry.default_target.clone()))
                 .width(Fill)
-                .style(style)
+                .padding([8, 12])
+                .style(move |theme: &Theme, status| {
+                    widgets::nav_item_style(theme, status, is_active)
+                })
                 .into()
         })
         .collect();
 
-    container(scrollable(column(items).spacing(4).padding(8)))
+    container(scrollable(column(items).spacing(2).padding(8)))
         .width(200)
         .height(Fill)
+        .style(|theme: &Theme| container::Style {
+            background: Some(iced::Background::Color(
+                theme.extended_palette().background.weak.color,
+            )),
+            ..container::Style::default()
+        })
         .into()
 }
 

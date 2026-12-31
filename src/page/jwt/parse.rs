@@ -1,4 +1,5 @@
 use super::{WIDE_LAYOUT_MIN_WIDTH, is_shared_secret, key_editor, perform_key_action};
+use crate::widgets::tab_bar;
 use base64::prelude::*;
 use iced::widget::table;
 use iced::widget::text::Wrapping;
@@ -391,24 +392,11 @@ impl Parse {
 }
 
 fn view_output_toggle(active: OutputView) -> Element<'static, Message> {
-    let toggle_btn = |label: &'static str, view: OutputView| {
-        let is_active = active == view;
-        button(text(label))
-            .on_press_maybe((!is_active).then(|| Message::SetOutputView(view)))
-            .style(move |theme, status| {
-                if is_active {
-                    button::primary(theme, button::Status::Active)
-                } else {
-                    button::secondary(theme, status)
-                }
-            })
-    };
-    row![
-        toggle_btn("JSON", OutputView::Json),
-        toggle_btn("Table", OutputView::Table),
-    ]
-    .spacing(4)
-    .into()
+    tab_bar(
+        [(OutputView::Json, "JSON"), (OutputView::Table, "Table")],
+        &active,
+        Message::SetOutputView,
+    )
 }
 
 fn view_kv_table<'a>(entries: &'a [(String, String)]) -> Element<'a, Message> {

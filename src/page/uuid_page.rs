@@ -1,5 +1,5 @@
 use crate::page::{PageMeta, PageMode};
-use crate::widgets::copiable_field;
+use crate::widgets::{copiable_field, tab_bar};
 use iced::widget::{Responsive, button, column, pick_list, row, scrollable, text, text_input};
 use iced::{Element, Fill, Length};
 use std::fmt;
@@ -230,21 +230,11 @@ impl UuidPage {
     }
 
     fn view_tabs(&self) -> Element<Message> {
-        let tab = |mode: Mode| {
-            let is_active = self.mode == mode;
-            button(text(mode.title()))
-                .on_press_maybe((!is_active).then(|| Message::SwitchMode(mode)))
-                .style(move |theme, status| {
-                    if is_active {
-                        button::primary(theme, button::Status::Active)
-                    } else {
-                        button::secondary(theme, status)
-                    }
-                })
-        };
-        row![tab(Mode::Generate), tab(Mode::Parse)]
-            .spacing(4)
-            .into()
+        tab_bar(
+            [Mode::Generate, Mode::Parse].map(|mode| (mode.clone(), mode.title())),
+            &self.mode,
+            Message::SwitchMode,
+        )
     }
 
     pub fn view(&self) -> Element<Message> {
@@ -330,8 +320,8 @@ impl UuidPage {
                         .style(button::primary),
                     scrollable(column(fields).spacing(8)).height(Fill),
                 ]
-                .spacing(16)
-                .padding(8)
+                .spacing(12)
+                .padding(12)
                 .height(Fill)
                 .into()
             }
@@ -373,8 +363,8 @@ impl UuidPage {
                     text_input("Paste a UUID here...", input).on_input(Message::ParseInput),
                     scrollable(column![output].padding(8)).height(Fill),
                 ]
-                .spacing(8)
-                .padding(8)
+                .spacing(12)
+                .padding(12)
                 .height(Fill)
                 .into()
             }
